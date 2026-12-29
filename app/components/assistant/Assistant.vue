@@ -44,7 +44,7 @@
         { label: 'ai.chips.contact', icon: 'mingcute:send-line' },
     ]
 
-    const state = ref<{ input?: string }>({})
+    const state = ref<{ input?: string, downloads?: boolean }>({})
 
     const methods = {
         tool(part: Parameters<typeof getToolName>[0]): AssistantTool | undefined {
@@ -55,6 +55,7 @@
         },
         reset(): void {
             stop()
+            state.value.downloads = undefined
             history.value = []
             stored.value = []
             session.value = uuid()
@@ -62,6 +63,7 @@
         send(text: string): void {
             const value = text.trim()
             if (!value || status.value === 'streaming' || status.value === 'submitted') return
+            state.value.downloads = undefined
             sendMessage({ text: value.slice(0, 1000) })
         },
         submit(): void {
@@ -70,6 +72,10 @@
         },
         feed(): UIMessage[] {
             const greeting: UIMessage = { id: 'greeting', role: 'assistant', parts: [{ type: 'text', text: t('ai.greeting') }] }
+            if (state.value.downloads) return [greeting, ...history.value, {
+                id: 'downloads', role: 'assistant',
+                parts: [{ type: 'tool-show_downloads', toolCallId: 'downloads', state: 'output-available', input: {}, output: { locale: locale.value } }],
+            }]
             if (!error.value || status.value !== 'error') return [greeting, ...history.value]
             const message = error.value.message
             const text = /unavailable|503/i.test(message) ? t('ai.errors.unavailable') : /too many|429/i.test(message) ? t('ai.errors.rate_limit') : t('ai.errors.generic')
@@ -90,6 +96,10 @@
         const text = assistantStore.pending
         assistantStore.pending = undefined
         if (!text) return
+        if (text === 'show_downloads') {
+            state.value.downloads = true
+            return
+        }
         const last = [...history.value].reverse().find((message) => message.role === 'user')?.parts.find(isTextUIPart)?.text
         if (last !== text || history.value.at(-1)?.role === 'user') methods.send(text)
     })

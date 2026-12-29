@@ -18,7 +18,7 @@
     <header class="sticky top-0 z-50 h-header border-b border-default bg-default/75 backdrop-blur transition-colors duration-500" :class="header >= scroll.y.value && 'lg:border-bg!'">
         <NuxtContainer class="flex items-center gap-1.5 h-full max-w-dvw">
             <NuxtLink class="me-auto" :to="`/${locale}`" v-html="Logo" aria-label="xlsft" :prefetch="false"/>
-            <NuxtButton variant="outline" color="neutral" icon="mingcute:download-2-line" class="max-w-8 justify-center" :aria-label="t('labels.download_cv')" :ui="{ leadingIcon: 'text-default!' }" @click="assistantStore.ask(t('ai.download_intent'))"></NuxtButton>
+            <NuxtButton variant="outline" color="neutral" icon="mingcute:download-2-line" class="max-w-8 justify-center" :aria-label="t('labels.download_cv')" :ui="{ leadingIcon: 'text-default!' }" @click="assistantStore.ask('show_downloads')"></NuxtButton>
             <NuxtColorModeButton variant="subtle" :ui="{ base: '*:cursor-nw-resize! cursor-nw-resize! hover:opacity-75! transition-opacity' }"/>
             <label class="relative inline-flex items-center gap-2 rounded-md bg-default px-2.5 py-1.5 text-sm text-highlighted ring ring-inset ring-accented hover:bg-elevated focus-within:ring-2 focus-within:ring-primary max-md:hidden">
                 <span aria-hidden="true">{{ locale === 'ru' ? '🇷🇺' : '🇺🇸' }}</span>
