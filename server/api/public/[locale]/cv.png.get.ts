@@ -1,5 +1,6 @@
 export default defineCachedBinaryHandler(async (event) => {
-    const png = await useLibreoffice().convert(await useCvDocx(event).cached(), 'png')
+    const docx = await useCvDocx(event).cached()
+    const png = await useLibreoffice().convert(Buffer.from(await docx.arrayBuffer()), 'png')
     setHeader(event, 'Content-Type', 'image/png')
     return png
 }, {

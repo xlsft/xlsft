@@ -160,7 +160,7 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 
 // --- сборка ---
 
-export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cached: () => Promise<Buffer> } => {
+export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cached: () => Promise<Response> } => {
     const fonts = useFonts()
 
     async function build(): Promise<Buffer> {
@@ -207,8 +207,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cache
         const range = (from: string, to?: string) => useExperience(event, from, to).period().split(' / ')[0]!
 
         // шапка в docx тонкая: опыт важнее карточки кандидата
-        const titleMatch = summary.title?.match(/^(.+?) +\/ +(.+)$/)
-        const identity = titleMatch ? { role: titleMatch[1]!, user: titleMatch[2]! } : { role: summary.title || '', user: '' }
+        const identity = cvIdentity(summary.title ?? '')
         const groups = Object.entries(Object.groupBy(data.skills ?? [], skill => skill.type))
             .map(([type, items]) => ({ type, items: [...items!].sort(byPriority) }))
             .filter(group => group.items.length)
@@ -253,7 +252,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cache
         ])).filter(row => row.length)
 
         children.push(para([
-            ...portrait, run(identity.user || identity.role, { color: color.text, bold: true, size: SIZE.heading }),
+            ...portrait, run(identity.user ?? identity.role, { color: color.text, bold: true, size: SIZE.heading }),
         ], { size: SIZE.heading, indent: profileIndent }))
         if (identity.user) children.push(para([run(identity.role, { color: color.text })], { indent: profileIndent }))
         if (profile.length) children.push(para(lines(profile), { before: 110, indent: profileIndent }))
@@ -392,6 +391,7 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cache
             }],
         })
 
+        setHeader(event, 'Content-Disposition', cvDisposition(cvFileStem(summary.title ?? ''), 'docx'))
         setHeader(event, 'Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
         // docx кладёт шрифт в word/fonts, но не включает embedTrueTypeFonts — без флага Word и LibreOffice его игнорируют.
         // fontTable переписываем: одно семейство с обычным и жирным начертанием и моноширинная замена,
@@ -405,12 +405,12 @@ export const useCvDocx = (event: H3Event): { build: () => Promise<Buffer>, cache
         ])
     }
 
-    async function cached(): Promise<Buffer> {
+    async function cached(): Promise<Response> {
         const locale = getRouterParam(event, 'locale')
         if (!useRuntimeConfig().public.locales.includes(locale ?? '')) throw createError({ status: 400, message: 'Invalid locale' })
         const response = await useNitroApp().localFetch(`/api/public/${locale}/cv.docx`)
         if (!response.ok) throw createError({ status: response.status, message: 'DOCX generation failed' })
-        return Buffer.from(await response.arrayBuffer())
+        return response
     }
 
     return { build, cached }

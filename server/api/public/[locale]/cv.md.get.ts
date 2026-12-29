@@ -41,6 +41,7 @@ export default defineCachedBinaryHandler(async (event) => {
         }
     }`, { locale })
 
+    setHeader(event, 'Content-Disposition', cvDisposition(cvFileStem(data.summary.title ?? ''), 'md'))
     setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
 
     return `
