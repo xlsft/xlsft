@@ -3,22 +3,26 @@
 The CV server stores each contact request in `cv.requests` before sending email
 and updating the private Flow board. A visitor can add details to the same
 request. A SHA-256 fingerprint of the chat session identifies the card.
-The browser never receives that fingerprint, the session ID or Flow credentials.
+The browser keeps its own chat session ID. The fingerprint and Flow credentials remain on the server.
 
 ## Deployment
 
-In the CV Compose directory, set `FLOW_POSTGRES_PASSWORD` in `.env` to a new
-hex value from `openssl rand -hex 32`. Keep this password with the Flow database
-backup. The main `docker-compose.yaml` contains the Flow services. The stack
-requires image mounts and was tested with Docker Engine 29 and Compose 5.
+One PostgreSQL service hosts two databases. The app and Clarity use
+`clarity`. Flow uses the `flow` database with its own non-superuser login.
+Back up both databases and preserve the `flow-session` volume.
+
+For a fresh installation set separate hex values for `POSTGRES_PASSWORD` and
+`FLOW_POSTGRES_PASSWORD` in `.env` using `openssl rand -hex 32`. PostgreSQL
+runs `config/flow/database.sql` on an empty volume. On an existing cluster,
+provision the database and restore any previous Flow data before starting
+the Flow services. Changing the environment alone does not rotate passwords.
 
 ```sh
 docker compose up -d --wait flow
 docker compose exec flow /flow migrate status
 ```
 
-Deploy the app with the matching Compose file. Flow has its own PostgreSQL
-volume. Flow 0.1.2 or newer is required. Only the app needs to reach `http://flow:8080/graphql`. The
+Flow 0.1.2 or newer is required. Only the app needs to reach `http://flow:8080/graphql`. The
 `flow-session` service runs `config/flow/session.sh` to apply
 `config/flow/requests.yaml` and uses the Flow CLI to issue
 a board-scoped session every 12 hours. The app reads this file from a
@@ -42,12 +46,38 @@ is null or lower than `updates` need delivery. A background task retries
 every 30 seconds. Replays preserve the workflow stage and do not resend
 email. During an outage intake continues. The board fails closed until Flow can verify permissions.
 
+## Moving an existing board to the shared database
+
+1. Back up both PostgreSQL databases, the current Compose file and the
+   `flow-session` volume. Keep the archives private. Check that the destination
+   has no existing `flow` database or role. Check other logins before revoking
+   public access to `clarity`.
+2. Rehearse a custom-format dump and restore under the limited `flow` role.
+   Compare schema, rows, sequence state and card stages. Verify the old
+   session can read the restored board.
+3. Stop only `flow` and `flow-session` and confirm there are no other writers.
+   Take a final dump. Provision the destination role and empty database using
+   the SQL in `config/flow/database.sql` and the existing Flow password.
+   Skip role creation if the rehearsal already created that role on this cluster.
+   Restore with `pg_restore --single-transaction --no-owner -U flow -d flow`.
+   Compare the copy again before starting either service.
+4. Switch Compose files and run
+   `docker compose up -d --no-deps --pull never --wait flow-session flow`.
+   This avoids restarting the main database during cutover. Confirm migration
+   status, the issuer, board contents and pending request count. Retire the
+   previous container only after verification. Keep its data volume.
+
+If verification fails before cutover, restart with the old Compose file and
+volume. After new writes, first stop the writers and transfer the latest state
+back to an empty destination before switching back.
+
 ## Local integration test
 
 Run from the repository root with an isolated Flow database. The test writes
 synthetic cards. It never needs access to production.
 
 ```sh
+export POSTGRES_PASSWORD=$(openssl rand -hex 32)
 export FLOW_POSTGRES_PASSWORD=$(openssl rand -hex 32)
 tmp=$(mktemp -d)
 printf 'services:\n  flow:\n    ports: ["127.0.0.1:58831:8080"]\n' > "$tmp/local.yaml"
