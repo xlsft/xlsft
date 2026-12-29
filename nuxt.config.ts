@@ -193,7 +193,7 @@ export default defineNuxtConfig({
             cdn: `https://${imageDomains[0]}/assets/`,
             origin: `https://${imageDomains[1]}/3f3deb6e7eb1-cv-xlsft-ru/assets/`,
         },
-        cache: { pages: 120, stale: 600, cv: 259200, ipx: 2592000 },
+        cache: { pages: 120, stale: 600, cv: 259200, ipx: 2592000, warmupOnly: false },
         public: {
             site,
             metrics,

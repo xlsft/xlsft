@@ -23,6 +23,7 @@ RUN apk add --no-cache libreoffice-writer ttf-dejavu fontconfig \
     && rm /tmp/cascadia.zip && fc-cache -f
 ENV NUXT_LIBREOFFICE_BIN=/usr/lib/libreoffice/program/soffice
 COPY --from=builder /app/.output /app/.output
+COPY --from=builder /app/server/warmup.mjs /app/warmup.mjs
 COPY --from=builder /app/server/db/migrations /app/server/db/migrations
 COPY --from=builder /app/node_modules /app/node_modules
 COPY package.json ./
@@ -30,4 +31,5 @@ COPY package.json ./
 ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max-old-space-size=8192"
 EXPOSE 3000
-ENTRYPOINT ["node", ".output/server/index.mjs"]
+ENTRYPOINT ["node"]
+CMD [".output/server/index.mjs"]

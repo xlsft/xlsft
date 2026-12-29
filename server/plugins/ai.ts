@@ -1,4 +1,5 @@
 export default defineNitroPlugin((nitro) => {
+    if (useRuntimeConfig().cache.warmupOnly) return
     const ai = useAi()
     const factories: Record<string, () => AiProvider> = { deepseek: useDeepseek, opencode: useOpencode }
     const names = ai.order().filter((name) => factories[name])

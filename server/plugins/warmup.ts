@@ -56,6 +56,13 @@ export default defineNitroPlugin((app) => {
     }
 
     setImmediate(() => {
+        if (cache.warmupOnly) {
+            void start().then(() => process.exit(0), error => {
+                console.error('[warmup] preflight failed', error)
+                process.exit(1)
+            })
+            return
+        }
         if (cache.cv) void documents()
         if (cache.pages) start().catch(error => console.warn('[warmup] pages failed', error))
         if (cache.ipx) images().catch(error => console.warn('[warmup] image catalog unavailable', error))

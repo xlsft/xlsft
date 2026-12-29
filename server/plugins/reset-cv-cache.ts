@@ -2,7 +2,8 @@ import cluster from 'node:cluster'
 import fsDriver from 'unstorage/drivers/fs'
 
 export default defineNitroPlugin(async () => {
-    const { redis } = useRuntimeConfig()
+    const { redis, cache } = useRuntimeConfig()
+    if (cache.warmupOnly) return
     if (import.meta.dev && redis.url) return
     if (!import.meta.dev && !redis.url) {
         useStorage().mount('cache:binary:cv', fsDriver({ base: './.data/cv' }))
