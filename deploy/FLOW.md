@@ -19,7 +19,8 @@ docker compose exec flow /flow migrate status
 
 Deploy the app with the matching Compose file. Flow has its own PostgreSQL
 volume. Flow 0.1.2 or newer is required. Only the app needs to reach `http://flow:8080/graphql`. The
-`flow-session` service applies `requests.yaml` and uses the Flow CLI to issue
+`flow-session` service runs `config/flow/session.sh` to apply
+`config/flow/requests.yaml` and uses the Flow CLI to issue
 a board-scoped session every 12 hours. The app reads this file from a
 read-only volume. The assistant has view/create/edit permissions only.
 

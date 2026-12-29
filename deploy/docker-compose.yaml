@@ -153,8 +153,8 @@ services:
         source: ghcr.io/crumbleerp/flow:latest
         target: /opt/flow
         read_only: true
-      - ./flow/requests.yaml:/config/requests.yaml:ro
-      - ./flow/session.sh:/session.sh:ro
+      - ./config/flow/requests.yaml:/config/requests.yaml:ro
+      - ./config/flow/session.sh:/session.sh:ro
       - flow-session:/run/flow
     command: ["sh", "/session.sh"]
     healthcheck:
