@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import type { Highlighter } from '@nuxtjs/mdc'
     import { highlight as highlightOptions, rehypePlugins } from '#mdc-imports'
+    import { documentCommand } from '~/lib/document'
     import { useCmsStore } from '~/stores/cms'
 
     const props = defineProps<{
@@ -22,27 +23,27 @@
     }
 
     const groups = computed<{ type: string, items: Pick<Skill, 'name' | 'type'>[] }[]>(() => cmsStore.group(data.value?.stack?.map((item) => ({ ...item, type: item.type || 'other' }))))
-    const title = computed<string>(() => [
-        data.value?.about && '\0ocat \0sabout.md',
-        groups.value.length && '\0obat \0sstack.tsv',
-    ].filter(Boolean).join('\0d && '))
 </script>
 
 <template>
-    <LayoutSection v-if="data?.about || groups.length" name="about" :title="`\0d~/projects/${props.id} \0p$ ${title}`" :contact="false">
-        <div class="flex flex-col gap-px bg-border lg:flex-row">
-            <article v-if="data?.about" class="flex min-w-0 flex-1 flex-col gap-4 bg-default p-8 max-sm:p-4">
-                <MDC :value="data.about" :parser-options="parserOptions" class="md md-project overflow-x-auto text-sm/5.5"/>
-                <p v-if="data.copyright" class="text-sm text-comment"># {{ data.copyright }}</p>
-            </article>
-
-            <div
-                v-if="groups.length"
-                id="stack"
-                class="relative flex min-w-0 shrink-0 scroll-mt-24 items-start bg-default before:pointer-events-none before:absolute before:inset-y-0 before:left-gutter before:-ml-px before:w-px before:bg-border max-sm:before:left-gutter-sm lg:w-85"
-            >
-                <CommonTSV :label="t('labels.stack')" :rows="groups.map((group) => ({ type: group.type, items: group.items.map((item) => item.name) }))" sticky/>
+    <MDC v-if="data?.about || groups.length" v-slot="{ body, data: metadata, toc }" :value="data?.about ?? ''" :parser-options="parserOptions" :partial="false">
+        <LayoutSection
+            name="about"
+            class="scroll-mt-header"
+            :title="documentCommand(`projects/${props.id}`, { file: data?.about ? 'about.md' : undefined, stack: !!groups.length, contents: !!toc?.links.length })"
+            :contact="false"
+        >
+            <div class="flex flex-col md:flex-row">
+                <CommonContents :links="toc?.links">
+                    <template v-if="groups.length" #before>
+                        <CommonTSV id="stack" class="scroll-mt-24" :label="t('labels.stack')" :rows="groups.map((group) => ({ type: group.type, items: group.items.map((item) => item.name) }))"/>
+                    </template>
+                </CommonContents>
+                <article v-if="data?.about && body" class="flex min-w-0 flex-1 flex-col gap-4 p-8 max-sm:p-4">
+                    <MDCRenderer :body :data="metadata" class="md md-project overflow-x-auto text-sm/5.5"/>
+                    <p v-if="data.copyright" class="text-sm text-comment"># {{ data.copyright }}</p>
+                </article>
             </div>
-        </div>
-    </LayoutSection>
+        </LayoutSection>
+    </MDC>
 </template>
