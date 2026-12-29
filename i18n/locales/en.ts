@@ -152,10 +152,10 @@ export default {
         download_intent: 'Send me the CV in a printable format',
         greeting: 'Hi! I\'m an AI assistant. I can tell you about the candidate, show his experience and projects, or pass your message on so he can get back to you.',
         legal: {
-            leading: 'By sending messages you agree to the',
+            leading: 'DeepSeek processes messages. Leave out other people’s personal data.',
             privacy: 'Privacy policy',
-            and: 'and',
-            processing: 'Personal data processing',
+            and: '·',
+            processing: 'Chat data',
         },
         chips: {
             about: 'Tell about the candidate',
