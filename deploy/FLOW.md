@@ -9,9 +9,8 @@ The browser never receives that fingerprint, the session ID or Flow credentials.
 
 In the CV Compose directory, set `FLOW_POSTGRES_PASSWORD` in `.env` to a new
 hex value from `openssl rand -hex 32`. Keep this password with the Flow database
-backup. The stack needs Docker Engine with image mounts and Compose with
-`include` support. The production configuration was tested on Engine 29 and
-Compose 5.
+backup. The main `docker-compose.yaml` contains the Flow services. The stack
+requires image mounts and was tested with Docker Engine 29 and Compose 5.
 
 ```sh
 docker compose up -d --wait flow
@@ -51,8 +50,8 @@ synthetic cards. It never needs access to production.
 export FLOW_POSTGRES_PASSWORD=$(openssl rand -hex 32)
 tmp=$(mktemp -d)
 printf 'services:\n  flow:\n    ports: ["127.0.0.1:58831:8080"]\n' > "$tmp/local.yaml"
-flow_test_compose() { docker compose -p cv-flow-test -f deploy/flow/compose.yaml -f "$tmp/local.yaml" "$@"; }
-flow_test_compose up -d --wait
+flow_test_compose() { docker compose --env-file deploy/.env.example -p cv-flow-test -f deploy/docker-compose.yaml -f "$tmp/local.yaml" "$@"; }
+flow_test_compose up -d --wait flow
 flow_test_compose cp flow-session:/run/flow/session.json "$tmp/session.json"
 flow_test_compose cp flow-session:/run/flow/issuer.json "$tmp/issuer.json"
 TEST_FLOW_SESSION="$tmp/session.json" pnpm test test/requestFlow.test.ts
