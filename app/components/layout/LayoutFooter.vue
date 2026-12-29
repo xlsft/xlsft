@@ -3,6 +3,7 @@
 
     const config = useRuntimeConfig().public
     const route = useRoute()
+    const { locale } = useI18n()
     const cmsStore = useCmsStore()
 
     const key = 'relative col-start-1 text-dimmed after:absolute after:left-ch-9 after:text-line after:content-[\'=\']'
@@ -19,7 +20,7 @@
     <NuxtFooter :ui="{ container: 'lg:items-start!', right: 'lg:self-stretch grow!', left: 'items-start! justify-start!s' }">
         <template #left>
             <div class="legal flex flex-col gap-3 text-xs/5 max-w-160 w-full">
-                <CommonHighlight aria-hidden="true" :text="`\0p$ \0ocat \0slegal.conf`"/>
+                <CommonHighlight :text="`\0p$ \0ocat \0s{/${locale}/legal/privacy}legal.conf`"/>
                 <dl class="m-0 grid grid-cols-pair gap-y-0.5">
                     <dt :class="key">entity</dt><dd :class="value">{{ config.schema.organization.legalName }}</dd>
                     <dt :class="key">inn</dt><dd :class="value" class="tabular-nums">{{ config.schema.organization.inn }}</dd>
