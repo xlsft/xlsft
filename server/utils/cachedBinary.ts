@@ -1,8 +1,8 @@
 import type { EventHandler, EventHandlerRequest, H3Event } from 'h3'
 
-interface CachedPayload { body: unknown, contentType: string }
+interface CachedPayload { body: unknown, contentType: string, disposition?: string }
 type Entry = CachedPayload & { expiresAt: number }
-interface Serialized { base64: string, contentType: string, expiresAt: number }
+type Serialized = Omit<Entry, 'body'> & { base64: string }
 
 // горячий кэш воркера + дедупликация параллельных промахов
 const memory = ((globalThis as any).__binaryCache ??= new Map<string, Entry>()) as Map<string, Entry>
@@ -31,25 +31,29 @@ export const defineCachedBinaryHandler = (
     const key = options.getKey(event)
     const now = Date.now()
 
-    const hit = memory.get(key)
-    if (hit && hit.expiresAt > now) {
-        setHeader(event, 'Content-Type', hit.contentType)
-        return hit.body
+    function respond(payload: CachedPayload): unknown {
+        setHeader(event, 'Content-Type', payload.contentType)
+        if (payload.disposition) setHeader(event, 'Content-Disposition', payload.disposition)
+        return payload.body
     }
+
+    const hit = memory.get(key)
+    if (hit && hit.expiresAt > now) return respond(hit)
 
     async function load(): Promise<CachedPayload> {
         const storage = useStorage('cache:binary')
         const stored = await storage.getItem<Serialized>(key).catch(() => undefined)
         let entry: Entry
         if (stored && stored.expiresAt > Date.now()) {
-            entry = { body: Buffer.from(stored.base64, 'base64'), contentType: stored.contentType, expiresAt: stored.expiresAt }
+            entry = { body: Buffer.from(stored.base64, 'base64'), contentType: stored.contentType, disposition: stored.disposition, expiresAt: stored.expiresAt }
         } else {
             const body = await handler(event)
             const contentType = String(getResponseHeader(event, 'content-type') ?? 'application/octet-stream')
+            const disposition = getResponseHeader(event, 'content-disposition')?.toString()
             const expiresAt = Date.now() + options.maxAge * 1000
-            entry = { body, contentType, expiresAt }
+            entry = { body, contentType, disposition, expiresAt }
             await storage.setItem(key, {
-                base64: await toBase64(body), contentType, expiresAt
+                base64: await toBase64(body), contentType, disposition, expiresAt
             } satisfies Serialized, { ttl: options.maxAge }).catch(() => undefined)
         }
 
@@ -61,7 +65,5 @@ export const defineCachedBinaryHandler = (
 
     const pending = inflight.get(key) ?? load().finally(() => inflight.delete(key))
     inflight.set(key, pending)
-    const cached = await pending
-    setHeader(event, 'Content-Type', cached.contentType)
-    return cached.body
+    return respond(await pending)
 })
