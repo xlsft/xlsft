@@ -1,34 +1,16 @@
 import cluster from 'node:cluster'
 import { groq } from '@crumbleerp/clarity'
 import { imagePaths, type ImageCatalog } from '../lib/images'
-import { publicPage } from '../lib/pages'
+import { warmPages } from '../lib/warmup'
 
 export default defineNitroPlugin((app) => {
     // Only one worker has to populate the container's shared cache.
     if (import.meta.dev || cluster.worker?.id !== 1) return
     const { cache, ipx, public: { locales } } = useRuntimeConfig()
 
-    async function warm(path: string): Promise<void> {
-        try {
-            const response = await app.localFetch(path)
-            if (!response.ok || !response.headers.get('server-timing')?.includes('page;')) {
-                console.warn('[warmup] page not cached', path, response.status)
-            }
-            await response.body?.cancel()
-        } catch (error) {
-            console.warn('[warmup] page failed', path, error)
-        }
-    }
-
     async function start(): Promise<void> {
-        await Promise.all(['/ru', '/en'].map(warm))
-        const response = await app.localFetch('/api/sitemap')
-        if (!response.ok) throw new Error(`Sitemap returned ${response.status}`)
-        const entries = await response.json() as { loc: string }[]
-        const paths = [...new Set(entries.map(entry => entry.loc).filter(publicPage))]
-        for (let index = 0; index < paths.length; index += 2) {
-            await Promise.all(paths.slice(index, index + 2).map(warm))
-        }
+        const count = await warmPages(path => app.localFetch(path, { signal: AbortSignal.timeout(10_000) }), locales)
+        process.stdout.write(`[warmup] pages ready ${count}\n`)
     }
 
     async function images(): Promise<void> {
@@ -75,7 +57,7 @@ export default defineNitroPlugin((app) => {
 
     setImmediate(() => {
         if (cache.cv) void documents()
-        if (cache.pages) start().catch(error => console.warn('[warmup] sitemap unavailable', error))
+        if (cache.pages) start().catch(error => console.warn('[warmup] pages failed', error))
         if (cache.ipx) images().catch(error => console.warn('[warmup] image catalog unavailable', error))
     })
 })
