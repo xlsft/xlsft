@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import OgHeader from './OgHeader.takumi.vue'
     import type { OgTheme } from '~/lib/og'
+    import { documentCommand } from '~/lib/document'
     import { grid, swatches, themes } from '~/lib/og'
 
     const props = withDefaults(defineProps<{
@@ -17,7 +18,7 @@
 
 <template>
     <div class="flex size-full flex-col" :style="{ background: colors.bg, color: colors.text, fontFamily: `'Cascadia Mono'` }">
-        <OgHeader :theme="props.theme" :site="props.site" :command="`\0d~/legal/ \0p$ \0ocat \0s${props.id}.md`"/>
+        <OgHeader :theme="props.theme" :site="props.site" :command="documentCommand('legal/', { file: `${props.id}.md`, contents: true })"/>
 
         <div class="flex min-h-0 flex-1 flex-col justify-between p-8" :style="grid(colors)">
             <div class="flex flex-col gap-4 border p-8" :style="{ borderColor: colors.border, background: colors.bg }">

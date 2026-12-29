@@ -217,6 +217,21 @@ button {
     & p + p { margin-top: .5rem !important; }
 }
 
+@utility md-legal {
+    @apply flex flex-col gap-3 md-strong;
+
+    & :is(h2, h3, h4, h5, h6) {
+        @apply scroll-mt-20 text-lg! leading-snug text-default print:break-after-avoid;
+    }
+
+    & h2 { @apply text-xl!; }
+    & h2:not(:first-child) { @apply mt-6; }
+    & ul { @apply list-disc; }
+    & ol { @apply list-decimal; }
+    & :is(ul, ol) { @apply space-y-1 pl-6 marker:text-dimmed; }
+    & a { @apply text-inherit! text-wrap! underline-offset-4 decoration-primary focus-visible:outline-primary; font: inherit !important; }
+}
+
 @utility terminal-link {
     font: inherit;
     font-size: inherit !important;
