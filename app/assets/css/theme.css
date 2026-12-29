@@ -236,6 +236,18 @@ button {
     --terminal-link-hover: var(--ui-primary);
 }
 
+@utility contents-link {
+    --terminal-link-color: var(--ui-text-dimmed);
+    --terminal-link-hover: var(--ui-primary);
+
+    &[aria-current] {
+        @apply bg-primary/10 terminal-link-bright;
+        & > :first-child { @apply text-primary; }
+    }
+
+    &:focus-visible { @apply -outline-offset-2; }
+}
+
 @custom-variant screen (@media screen);
 @custom-variant mobile-screen (@media screen and (max-width: 1023.98px));
 @custom-variant deck-wide {

@@ -63,6 +63,7 @@ export default {
         show_details: 'show details',
         hide_details: 'hide details',
         stack: 'Technology stack',
+        contents: 'Contents',
         tags: 'Tags',
         terminal_results: 'results',
         terminal_add: 'add',

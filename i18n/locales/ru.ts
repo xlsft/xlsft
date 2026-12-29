@@ -64,6 +64,7 @@ export default {
         show_details: 'подробнее',
         hide_details: 'свернуть',
         stack: 'Стек технологий',
+        contents: 'Содержание',
         tags: 'Теги',
         terminal_results: 'найдено',
         terminal_add: 'добавить',
