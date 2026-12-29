@@ -28,7 +28,7 @@
             const url = URL.createObjectURL(await response.blob())
             const link = document.createElement('a')
             link.href = url
-            link.download = `cv.${file.format}`
+            link.download = cvDownloadName(response.headers.get('content-disposition')) ?? `cv.${file.format}`
             link.click()
             setTimeout(() => URL.revokeObjectURL(url), 60_000)
         } catch {
