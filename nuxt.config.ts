@@ -220,7 +220,7 @@ export default defineNuxtConfig({
                     inn: '482308004814',
                     ogrn: '323480000011992',
                     url: 'https://xlsft.com',
-                    email: 'dev@xlsft.com',
+                    email: 'job@xlsft.com',
                     logo: 'https://cdn.sanity.io/images/d5cxszmz/production/dd1cb4829f950c4e116d511ccf77af3b5c2ed26a-480x100.svg',
                     phone: '+7 (999) 750-66-23',
                 },
