@@ -83,7 +83,7 @@ services:
       NUXT_S3_BUCKET: 3f3deb6e7eb1-cv-xlsft-ru
       NUXT_S3_ACCESS_KEY: ${STORAGE_ACCESS_KEY}
       NUXT_S3_SECRET_KEY: ${STORAGE_SECRET_KEY}
-      NUXT_S3_PUBLIC_URL: https://s3.ru1.storage.beget.cloud/3f3deb6e7eb1-cv-xlsft-ru
+      NUXT_S3_PUBLIC_URL: https://plebekellogufcor.begetcdn.cloud
     depends_on:
       postgres:
         condition: service_healthy
